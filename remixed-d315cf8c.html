@@ -1,0 +1,2112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Hydrogen Water Advisory - Farmer Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --neon-green: #39ff14;
+            --soft-green: #7dff9d;
+            --neon-blue: #4dd0e1;
+            --soft-blue: #80deea;
+            --dark-bg: #0a0e1a;
+            --dark-card: #1a1f35;
+            --earth-brown: #8d6e63;
+            --earth-green: #558b2f;
+            --text-light: #e0e0e0;
+            --text-dim: #9e9e9e;
+            --glow-green: 0 0 10px rgba(57, 255, 20, 0.5), 0 0 20px rgba(57, 255, 20, 0.3);
+            --glow-blue: 0 0 10px rgba(77, 208, 225, 0.5), 0 0 20px rgba(77, 208, 225, 0.3);
+            --glow-red: 0 0 10px rgba(255, 82, 82, 0.5), 0 0 20px rgba(255, 82, 82, 0.3);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, var(--dark-bg) 0%, #121829 100%);
+            color: var(--text-light);
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .screen {
+            display: none;
+            min-height: 100vh;
+            padding: 20px;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .logo-container {
+            text-align: center;
+            margin-bottom: 60px;
+            padding-top: 40px;
+        }
+
+        .water-drop-icon {
+            font-size: 80px;
+            animation: float 3s ease-in-out infinite;
+            filter: drop-shadow(var(--glow-blue));
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .app-title {
+            font-size: 28px;
+            font-weight: 600;
+            color: var(--soft-blue);
+            margin-top: 20px;
+            text-shadow: var(--glow-blue);
+        }
+
+        .language-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .lang-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 25px;
+            font-size: 18px;
+            background: var(--dark-card);
+            border: 2px solid var(--soft-green);
+            border-radius: 20px;
+            box-shadow: var(--glow-green);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .lang-btn:active {
+            transform: scale(0.95);
+            box-shadow: 0 0 15px rgba(57, 255, 20, 0.7), 0 0 30px rgba(57, 255, 20, 0.4);
+        }
+
+        .speaker-icon {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .lang-text {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--soft-green);
+            margin-bottom: 5px;
+        }
+
+        .lang-subtext {
+            font-size: 14px;
+            color: var(--text-dim);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(77, 208, 225, 0.3);
+        }
+
+        .screen-title {
+            font-size: 24px;
+            color: var(--soft-blue);
+            text-shadow: var(--glow-blue);
+        }
+
+        .back-btn {
+            background: var(--dark-card);
+            color: var(--soft-blue);
+            border: 2px solid var(--soft-blue);
+            border-radius: 12px;
+            padding: 10px 20px;
+            font-size: 16px;
+            box-shadow: var(--glow-blue);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .back-btn:active {
+            transform: scale(0.95);
+        }
+
+        .voice-toggle {
+            background: var(--dark-card);
+            border: 2px solid var(--soft-green);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--glow-green);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .voice-toggle:active {
+            transform: scale(0.9);
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .dashboard-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 30px 20px;
+            background: var(--dark-card);
+            border: 2px solid var(--soft-green);
+            border-radius: 20px;
+            box-shadow: var(--glow-green);
+            transition: all 0.3s ease;
+            animation: pulse 2s ease-in-out infinite;
+            cursor: pointer;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                box-shadow: var(--glow-green);
+            }
+            50% {
+                box-shadow: 0 0 15px rgba(57, 255, 20, 0.7), 0 0 30px rgba(57, 255, 20, 0.4);
+            }
+        }
+
+        .dashboard-btn:active {
+            transform: scale(0.95);
+        }
+
+        .btn-icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        .btn-text {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--soft-green);
+            text-align: center;
+        }
+
+        .neon-btn {
+            cursor: pointer;
+            font-family: inherit;
+            color: var(--text-light);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .neon-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(57, 255, 20, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .neon-btn:active::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .step {
+            display: none;
+        }
+
+        .step.active {
+            display: block;
+            animation: slideIn 0.3s ease-in-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .step-title {
+            font-size: 22px;
+            color: var(--soft-blue);
+            text-align: center;
+            margin-bottom: 30px;
+            text-shadow: var(--glow-blue);
+        }
+
+        .crop-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .crop-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 25px 15px;
+            background: var(--dark-card);
+            border: 2px solid var(--soft-green);
+            border-radius: 15px;
+            box-shadow: var(--glow-green);
+            cursor: pointer;
+        }
+
+        .crop-btn:active {
+            transform: scale(0.95);
+            box-shadow: 0 0 20px rgba(57, 255, 20, 0.8);
+        }
+
+        .crop-icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        .crop-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--soft-green);
+        }
+
+        .number-input {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .num-btn {
+            width: 60px;
+            height: 60px;
+            font-size: 28px;
+            background: var(--dark-card);
+            color: var(--soft-green);
+            border: 2px solid var(--soft-green);
+            border-radius: 50%;
+            box-shadow: var(--glow-green);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .num-btn:active {
+            transform: scale(0.9);
+        }
+
+        #area-input {
+            width: 100px;
+            height: 60px;
+            font-size: 28px;
+            font-weight: 600;
+            text-align: center;
+            background: var(--dark-card);
+            color: var(--soft-green);
+            border: 2px solid var(--soft-green);
+            border-radius: 15px;
+            box-shadow: var(--glow-green);
+        }
+
+        .mic-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            padding: 20px;
+            margin: 20px 0;
+            background: var(--dark-card);
+            border: 2px solid var(--neon-blue);
+            border-radius: 15px;
+            box-shadow: var(--glow-blue);
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        .mic-btn:active {
+            transform: scale(0.95);
+            box-shadow: 0 0 20px rgba(77, 208, 225, 0.8);
+        }
+
+        .mic-icon {
+            font-size: 24px;
+        }
+
+        .next-btn {
+            width: 100%;
+            padding: 18px;
+            margin-top: 20px;
+            background: var(--dark-card);
+            border: 2px solid var(--soft-green);
+            border-radius: 15px;
+            box-shadow: var(--glow-green);
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--soft-green);
+            cursor: pointer;
+        }
+
+        .next-btn:active {
+            transform: scale(0.98);
+        }
+
+        .stage-grid, .soil-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stage-btn, .soil-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 25px 15px;
+            background: var(--dark-card);
+            border: 2px solid var(--soft-green);
+            border-radius: 15px;
+            box-shadow: var(--glow-green);
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--soft-green);
+            cursor: pointer;
+        }
+
+        .stage-btn:active, .soil-btn:active {
+            transform: scale(0.95);
+            box-shadow: 0 0 20px rgba(57, 255, 20, 0.8);
+        }
+
+        .stage-icon, .soil-icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+
+        .skip-btn {
+            width: 100%;
+            padding: 18px;
+            margin-top: 20px;
+            background: transparent;
+            border: 2px solid var(--text-dim);
+            border-radius: 15px;
+            box-shadow: 0 0 10px rgba(158, 158, 158, 0.3);
+            font-size: 16px;
+            color: var(--text-dim);
+            cursor: pointer;
+        }
+
+        .result-cards {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .result-card {
+            background: var(--dark-card);
+            border: 2px solid var(--soft-blue);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: var(--glow-blue);
+            animation: cardGlow 2s ease-in-out infinite;
+        }
+
+        @keyframes cardGlow {
+            0%, 100% {
+                box-shadow: var(--glow-blue);
+            }
+            50% {
+                box-shadow: 0 0 20px rgba(77, 208, 225, 0.8), 0 0 40px rgba(77, 208, 225, 0.5);
+            }
+        }
+
+        .card-icon {
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+
+        .card-label {
+            font-size: 12px;
+            color: var(--text-dim);
+            margin-bottom: 8px;
+        }
+
+        .card-value {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--soft-blue);
+        }
+
+        .save-btn {
+            width: 100%;
+            padding: 20px;
+            margin-top: 20px;
+            background: var(--dark-card);
+            border: 2px solid var(--soft-green);
+            border-radius: 15px;
+            box-shadow: var(--glow-green);
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--soft-green);
+            cursor: pointer;
+        }
+
+        .schedule-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .schedule-item {
+            background: var(--dark-card);
+            border: 2px solid var(--soft-green);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: var(--glow-green);
+            animation: itemPulse 3s ease-in-out infinite;
+        }
+
+        @keyframes itemPulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.02);
+            }
+        }
+
+        .schedule-item.completed {
+            border-color: var(--soft-green);
+            box-shadow: var(--glow-green);
+        }
+
+        .schedule-item.missed {
+            border-color: #ff5252;
+            box-shadow: var(--glow-red);
+        }
+
+        .schedule-item.pending {
+            border-color: var(--soft-blue);
+            box-shadow: var(--glow-blue);
+        }
+
+        .schedule-date {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--soft-green);
+            margin-bottom: 5px;
+        }
+
+        .schedule-status {
+            font-size: 14px;
+            color: var(--text-dim);
+        }
+
+        .record-btn {
+            width: 100%;
+            padding: 20px;
+            margin-bottom: 30px;
+            background: var(--dark-card);
+            border: 2px solid var(--neon-blue);
+            border-radius: 15px;
+            box-shadow: var(--glow-blue);
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--soft-blue);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+
+        .log-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .log-item {
+            background: var(--dark-card);
+            border: 2px solid var(--soft-blue);
+            border-radius: 15px;
+            padding: 15px;
+            box-shadow: var(--glow-blue);
+        }
+
+        .log-date {
+            font-size: 12px;
+            color: var(--text-dim);
+            margin-bottom: 8px;
+        }
+
+        .log-text {
+            font-size: 16px;
+            color: var(--text-light);
+            line-height: 1.5;
+        }
+
+        .settings-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--dark-card);
+            border: 2px solid var(--soft-blue);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: var(--glow-blue);
+        }
+
+        .setting-label {
+            font-size: 16px;
+            color: var(--text-light);
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 34px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #424242;
+            transition: 0.4s;
+            border-radius: 34px;
+            border: 2px solid var(--text-dim);
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 22px;
+            width: 22px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: 0.4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--soft-green);
+            border-color: var(--soft-green);
+            box-shadow: var(--glow-green);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+
+        .setting-btn {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            width: 100%;
+            padding: 20px;
+            background: var(--dark-card);
+            border: 2px solid var(--soft-blue);
+            border-radius: 15px;
+            box-shadow: var(--glow-blue);
+            font-size: 16px;
+            color: var(--text-light);
+            cursor: pointer;
+        }
+
+        .setting-btn.danger {
+            border-color: #ff5252;
+            box-shadow: var(--glow-red);
+            color: #ff5252;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .empty-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+
+        .empty-state p {
+            font-size: 16px;
+            color: var(--text-dim);
+            margin-bottom: 20px;
+        }
+
+        .voice-indicator {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--dark-card);
+            border: 3px solid var(--neon-blue);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 0 30px rgba(77, 208, 225, 0.8), 0 0 60px rgba(77, 208, 225, 0.5);
+            z-index: 1000;
+            display: none;
+        }
+
+        .voice-indicator.active {
+            display: block;
+            animation: scaleIn 0.3s ease-in-out;
+        }
+
+        @keyframes scaleIn {
+            from {
+                transform: translate(-50%, -50%) scale(0.8);
+                opacity: 0;
+            }
+            to {
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 1;
+            }
+        }
+
+        .pulse-ring {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+            border: 3px solid var(--neon-blue);
+            border-radius: 50%;
+            animation: pulseRing 1.5s ease-out infinite;
+        }
+
+        @keyframes pulseRing {
+            0% {
+                transform: scale(0.8);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(1.4);
+                opacity: 0;
+            }
+        }
+
+        .voice-text {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--soft-blue);
+        }
+
+        @media (max-width: 380px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .result-cards {
+                grid-template-columns: 1fr;
+            }
+            
+            .lang-text {
+                font-size: 20px;
+            }
+            
+            .btn-icon {
+                font-size: 40px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Language Selection Screen -->
+    <div id="language-screen" class="screen active">
+        <div class="container">
+            <div class="logo-container">
+                <div class="water-drop-icon">💧</div>
+                <h1 class="app-title">Hydrogen Water</h1>
+            </div>
+            
+            <div class="language-buttons">
+                <button class="lang-btn neon-btn" data-lang="te" onclick="selectLanguage('te')">
+                    <span class="speaker-icon">🔊</span>
+                    <span class="lang-text">తెలుగు</span>
+                    <span class="lang-subtext">తెలుగు భాష</span>
+                </button>
+                
+                <button class="lang-btn neon-btn" data-lang="hi" onclick="selectLanguage('hi')">
+                    <span class="speaker-icon">🔊</span>
+                    <span class="lang-text">हिंदी</span>
+                    <span class="lang-subtext">Hindi</span>
+                </button>
+                
+                <button class="lang-btn neon-btn" data-lang="en" onclick="selectLanguage('en')">
+                    <span class="speaker-icon">🔊</span>
+                    <span class="lang-text">English</span>
+                    <span class="lang-subtext">English</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Dashboard Screen -->
+    <div id="dashboard-screen" class="screen">
+        <div class="container">
+            <div class="header">
+                <h2 class="screen-title" id="dashboard-title">Dashboard</h2>
+                <button class="voice-toggle" onclick="toggleVoice()" title="Toggle Voice">
+                    <span id="voice-icon">🔊</span>
+                </button>
+            </div>
+            
+            <div class="dashboard-grid">
+                <button class="dashboard-btn neon-btn" onclick="showScreen('crop-input-screen')">
+                    <span class="btn-icon">🌾</span>
+                    <span class="btn-text" id="btn-crop-details">Crop Details</span>
+                </button>
+                
+                <button class="dashboard-btn neon-btn" onclick="showScreen('schedule-screen')">
+                    <span class="btn-icon">📅</span>
+                    <span class="btn-text" id="btn-schedule">Schedule</span>
+                </button>
+                
+                <button class="dashboard-btn neon-btn" onclick="showScreen('logbook-screen')">
+                    <span class="btn-icon">📝</span>
+                    <span class="btn-text" id="btn-logbook">Logbook</span>
+                </button>
+                
+                <button class="dashboard-btn neon-btn" onclick="showScreen('settings-screen')">
+                    <span class="btn-icon">⚙️</span>
+                    <span class="btn-text" id="btn-settings">Settings</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Crop Input Screen -->
+    <div id="crop-input-screen" class="screen">
+        <div class="container">
+            <div class="header">
+                <button class="back-btn" id="back-btn" onclick="goBack()">← Back</button>
+                <h2 class="screen-title" id="crop-screen-title">Crop Details</h2>
+            </div>
+
+            <div id="step-crop" class="step active">
+                <h3 class="step-title" id="step-crop-title">Select Your Crop</h3>
+                <div class="crop-grid">
+                    <button class="crop-btn neon-btn" onclick="selectCrop('paddy')">
+                        <span class="crop-icon">🌾</span>
+                        <span class="crop-name" id="crop-paddy">Paddy</span>
+                    </button>
+                    <button class="crop-btn neon-btn" onclick="selectCrop('cotton')">
+                        <span class="crop-icon">☁️</span>
+                        <span class="crop-name" id="crop-cotton">Cotton</span>
+                    </button>
+                    <button class="crop-btn neon-btn" onclick="selectCrop('tomato')">
+                        <span class="crop-icon">🍅</span>
+                        <span class="crop-name" id="crop-tomato">Tomato</span>
+                    </button>
+                    <button class="crop-btn neon-btn" onclick="selectCrop('chili')">
+                        <span class="crop-icon">🌶️</span>
+                        <span class="crop-name" id="crop-chili">Chili</span>
+                    </button>
+                </div>
+                <button class="mic-btn neon-btn" onclick="startVoiceInput('crop')">
+                    <span class="mic-icon">🎤</span>
+                    <span id="say-crop-name">Say Crop Name</span>
+                </button>
+            </div>
+
+            <div id="step-area" class="step">
+                <h3 class="step-title" id="step-area-title">Field Size (Acres)</h3>
+                <div class="number-input">
+                    <button class="num-btn" onclick="changeArea(-1)">-</button>
+                    <input type="number" id="area-input" value="1" min="0.5" step="0.5" readonly>
+                    <button class="num-btn" onclick="changeArea(1)">+</button>
+                </div>
+                <button class="mic-btn neon-btn" onclick="startVoiceInput('area')">
+                    <span class="mic-icon">🎤</span>
+                    <span id="say-area-text">Say Area</span>
+                </button>
+                <button class="next-btn neon-btn" id="next-btn" onclick="nextStep(3)">Next</button>
+            </div>
+
+            <div id="step-stage" class="step">
+                <h3 class="step-title" id="step-stage-title">Growth Stage</h3>
+                <div class="stage-grid">
+                    <button class="stage-btn neon-btn" onclick="selectStage('seedling')">
+                        <span class="stage-icon">🌱</span>
+                        <span id="stage-seedling">Seedling</span>
+                    </button>
+                    <button class="stage-btn neon-btn" onclick="selectStage('vegetative')">
+                        <span class="stage-icon">🌿</span>
+                        <span id="stage-vegetative">Vegetative</span>
+                    </button>
+                    <button class="stage-btn neon-btn" onclick="selectStage('flowering')">
+                        <span class="stage-icon">🌸</span>
+                        <span id="stage-flowering">Flowering</span>
+                    </button>
+                    <button class="stage-btn neon-btn" onclick="selectStage('fruiting')">
+                        <span class="stage-icon">🍇</span>
+                        <span id="stage-fruiting">Fruiting</span>
+                    </button>
+                </div>
+            </div>
+
+            <div id="step-soil" class="step">
+                <h3 class="step-title" id="step-soil-title">Soil Type (Optional)</h3>
+                <div class="soil-grid">
+                    <button class="soil-btn neon-btn" onclick="selectSoil('sandy')">
+                        <span class="soil-icon">🏖️</span>
+                        <span id="soil-sandy">Sandy</span>
+                    </button>
+                    <button class="soil-btn neon-btn" onclick="selectSoil('loamy')">
+                        <span class="soil-icon">🌍</span>
+                        <span id="soil-loamy">Loamy</span>
+                    </button>
+                    <button class="soil-btn neon-btn" onclick="selectSoil('clay')">
+                        <span class="soil-icon">🪨</span>
+                        <span id="soil-clay">Clay</span>
+                    </button>
+                </div>
+                <button class="skip-btn neon-btn" id="skip-btn" onclick="selectSoil('skip')">Skip</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Result Screen -->
+    <div id="result-screen" class="screen">
+        <div class="container">
+            <div class="header">
+                <button class="back-btn" id="result-back-btn" onclick="showScreen('dashboard-screen')">← Dashboard</button>
+                <h2 class="screen-title" id="result-title">Results</h2>
+            </div>
+            
+            <div class="result-cards">
+                <div class="result-card neon-card">
+                    <div class="card-icon">💧</div>
+                    <div class="card-label" id="label-water-required">Water Required</div>
+                    <div class="card-value" id="water-required">0 L</div>
+                </div>
+                
+                <div class="result-card neon-card">
+                    <div class="card-icon">📅</div>
+                    <div class="card-label" id="label-spray-frequency">Spray Frequency</div>
+                    <div class="card-value" id="spray-frequency">Every 7 days</div>
+                </div>
+                
+                <div class="result-card neon-card">
+                    <div class="card-icon">🔢</div>
+                    <div class="card-label" id="label-total-sprays">Total Sprays</div>
+                    <div class="card-value" id="total-sprays">5</div>
+                </div>
+                
+                <div class="result-card neon-card">
+                    <div class="card-icon">⏰</div>
+                    <div class="card-label" id="label-next-spray">Next Spray</div>
+                    <div class="card-value" id="next-spray-date">--</div>
+                </div>
+            </div>
+            
+            <button class="save-btn neon-btn" id="save-schedule-btn" onclick="saveAndSchedule()">Save & Set Schedule</button>
+        </div>
+    </div>
+
+    <!-- Schedule Screen -->
+    <div id="schedule-screen" class="screen">
+        <div class="container">
+            <div class="header">
+                <button class="back-btn" id="schedule-back-btn" onclick="showScreen('dashboard-screen')">← Back</button>
+                <h2 class="screen-title" id="schedule-title">Spray Schedule</h2>
+            </div>
+            
+            <div id="schedule-list" class="schedule-list"></div>
+            
+            <div id="no-schedule" class="empty-state">
+                <div class="empty-icon">📅</div>
+                <p id="no-schedule-text">No spray schedule yet</p>
+                <button class="neon-btn" id="create-schedule-btn" onclick="showScreen('crop-input-screen')" style="padding: 15px 30px; background: var(--dark-card); border: 2px solid var(--soft-green); border-radius: 15px; box-shadow: var(--glow-green); color: var(--soft-green);">Create Schedule</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Logbook Screen -->
+    <div id="logbook-screen" class="screen">
+        <div class="container">
+            <div class="header">
+                <button class="back-btn" id="logbook-back-btn" onclick="showScreen('dashboard-screen')">← Back</button>
+                <h2 class="screen-title" id="logbook-title">Logbook</h2>
+            </div>
+            
+            <button class="record-btn neon-btn" id="record-btn" onclick="recordLog()">
+                <span class="mic-icon">🎤</span>
+                <span id="record-text">Record Today's Spray</span>
+            </button>
+            
+            <div id="log-list" class="log-list"></div>
+            
+            <div id="no-logs" class="empty-state">
+                <div class="empty-icon">📝</div>
+                <p id="no-logs-text">No logs recorded yet</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Screen -->
+    <div id="settings-screen" class="screen">
+        <div class="container">
+            <div class="header">
+                <button class="back-btn" id="settings-back-btn" onclick="showScreen('dashboard-screen')">← Back</button>
+                <h2 class="screen-title" id="settings-title">Settings</h2>
+            </div>
+            
+            <div class="settings-list">
+                <div class="setting-item neon-card">
+                    <span class="setting-label" id="voice-enabled-text">Voice Enabled</span>
+                    <label class="switch">
+                        <input type="checkbox" id="voice-setting" checked onchange="toggleVoiceSetting()">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                
+                <button class="setting-btn neon-btn" onclick="showScreen('language-screen')">
+                    <span class="btn-icon">🌐</span>
+                    <span id="change-language-text">Change Language</span>
+                </button>
+                
+                <button class="setting-btn neon-btn" onclick="replayInstructions()">
+                    <span class="btn-icon">🔁</span>
+                    <span id="replay-instructions-text">Replay Instructions</span>
+                </button>
+                
+                <button class="setting-btn neon-btn danger" onclick="clearAllData()">
+                    <span class="btn-icon">🗑️</span>
+                    <span id="clear-data-text">Clear All Data</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Voice Recording Indicator -->
+    <div id="voice-indicator" class="voice-indicator">
+        <div class="pulse-ring"></div>
+        <div class="voice-text">Listening...</div>
+    </div>
+
+    <script>
+        let currentLanguage = 'en';
+        let voiceEnabled = true;
+        let recognition;
+        let synthesis = window.speechSynthesis;
+        let currentVoiceInput = '';
+
+        const cropData = {
+            crop: '',
+            area: 1,
+            stage: '',
+            soil: ''
+        };
+
+        const translations = {
+            en: {
+                selectLanguage: "Select your language",
+                languageSelected: "Language selected. Opening dashboard",
+                selectOption: "Select an option",
+                selectCrop: "Please select your crop",
+                selectedCrop: "You selected",
+                sayArea: "Please say your field size in acres",
+                enteredArea: "You entered",
+                acres: "acres",
+                selectStage: "Select crop stage",
+                selectedStage: "You selected",
+                selectSoil: "Select soil type or say skip",
+                selectedSoil: "You selected",
+                waterRequired: "You need",
+                liters: "liters",
+                ofHydrogenWater: "of hydrogen-rich water",
+                sprayFrequency: "Spray once every",
+                days: "days",
+                totalSprays: "Total sprays required",
+                nextSpray: "Your next spray is on",
+                scheduleReminder: "Your next spray is in",
+                recordLog: "Do you want to record today's spray?",
+                listening: "Listening",
+                paddy: "paddy",
+                cotton: "cotton",
+                tomato: "tomato",
+                chili: "chili",
+                seedling: "seedling",
+                vegetative: "vegetative",
+                flowering: "flowering",
+                fruiting: "fruiting",
+                sandy: "sandy",
+                loamy: "loamy",
+                clay: "clay",
+                skip: "skip",
+                dashboard: "Dashboard",
+                cropDetails: "Crop Details",
+                calculator: "Calculator",
+                schedule: "Schedule",
+                logbook: "Logbook",
+                settings: "Settings",
+                back: "Back",
+                selectYourCrop: "Select Your Crop",
+                sayCropName: "Say Crop Name",
+                fieldSize: "Field Size (Acres)",
+                sayArea: "Say Area",
+                next: "Next",
+                growthStage: "Growth Stage",
+                soilType: "Soil Type (Optional)",
+                results: "Results",
+                waterRequiredLabel: "Water Required",
+                sprayFrequencyLabel: "Spray Frequency",
+                totalSpraysLabel: "Total Sprays",
+                nextSprayLabel: "Next Spray",
+                every: "Every",
+                saveSchedule: "Save & Set Schedule",
+                spraySchedule: "Spray Schedule",
+                noSchedule: "No spray schedule yet",
+                createSchedule: "Create Schedule",
+                recordTodaySpraying: "Record Today's Spray",
+                noLogs: "No logs recorded yet",
+                voiceEnabled: "Voice Enabled",
+                changeLanguage: "Change Language",
+                replayInstructions: "Replay Instructions",
+                clearAllData: "Clear All Data",
+                scheduleSaved: "Schedule saved successfully",
+                allDataCleared: "All data cleared",
+                logRecorded: "Log recorded successfully",
+                couldNotUnderstand: "Sorry, could not understand. Please try again",
+                completed: "Completed",
+                missed: "Missed",
+                nextSprayStatus: "Next Spray",
+                upcoming: "Upcoming"
+            },
+            hi: {
+                selectLanguage: "कृपया अपनी भाषा चुनें",
+                languageSelected: "भाषा चुनी गई। डैशबोर्ड खोल रहे हैं",
+                selectOption: "एक विकल्प चुनें",
+                selectCrop: "कृपया अपनी फसल चुनें",
+                selectedCrop: "आपने चुना",
+                sayArea: "कृपया अपने खेत का आकार एकड़ में बताएं",
+                enteredArea: "आपने दर्ज किया",
+                acres: "एकड़",
+                selectStage: "फसल की अवस्था चुनें",
+                selectedStage: "आपने चुना",
+                selectSoil: "मिट्टी का प्रकार चुनें या स्किप कहें",
+                selectedSoil: "आपने चुना",
+                waterRequired: "आपको चाहिए",
+                liters: "लीटर",
+                ofHydrogenWater: "हाइड्रोजन युक्त पानी",
+                sprayFrequency: "हर",
+                days: "दिनों में एक बार स्प्रे करें",
+                totalSprays: "कुल स्प्रे आवश्यक",
+                nextSpray: "आपका अगला स्प्रे है",
+                scheduleReminder: "आपका अगला स्प्रे है",
+                recordLog: "क्या आप आज का स्प्रे रिकॉर्ड करना चाहते हैं?",
+                listening: "सुन रहे हैं",
+                paddy: "धान",
+                cotton: "कपास",
+                tomato: "टमाटर",
+                chili: "मिर्च",
+                seedling: "पौध अवस्था",
+                vegetative: "वानस्पतिक अवस्था",
+                flowering: "फूल अवस्था",
+                fruiting: "फल अवस्था",
+                sandy: "रेतीली",
+                loamy: "दोमट",
+                clay: "चिकनी",
+                skip: "छोड़ें",
+                dashboard: "डैशबोर्ड",
+                cropDetails: "फसल विवरण",
+                calculator: "कैलकुलेटर",
+                schedule: "समय सारणी",
+                logbook: "लॉगबुक",
+                settings: "सेटिंग्स",
+                back: "वापस",
+                selectYourCrop: "अपनी फसल चुनें",
+                sayCropName: "फसल का नाम बोलें",
+                fieldSize: "खेत का आकार (एकड़)",
+                sayArea: "क्षेत्र बोलें",
+                next: "अगला",
+                growthStage: "विकास अवस्था",
+                soilType: "मिट्टी का प्रकार (वैकल्पिक)",
+                results: "परिणाम",
+                waterRequiredLabel: "आवश्यक पानी",
+                sprayFrequencyLabel: "स्प्रे आवृत्ति",
+                totalSpraysLabel: "कुल स्प्रे",
+                nextSprayLabel: "अगला स्प्रे",
+                every: "हर",
+                saveSchedule: "सहेजें और शेड्यूल सेट करें",
+                spraySchedule: "स्प्रे शेड्यूल",
+                noSchedule: "अभी तक कोई स्प्रे शेड्यूल नहीं",
+                createSchedule: "शेड्यूल बनाएं",
+                recordTodaySpraying: "आज का स्प्रे रिकॉर्ड करें",
+                noLogs: "अभी तक कोई लॉग रिकॉर्ड नहीं किया गया",
+                voiceEnabled: "आवाज सक्षम",
+                changeLanguage: "भाषा बदलें",
+                replayInstructions: "निर्देश दोबारा सुनें",
+                clearAllData: "सभी डेटा साफ़ करें",
+                scheduleSaved: "शेड्यूल सफलतापूर्वक सहेजा गया",
+                allDataCleared: "सभी डेटा साफ़ किया गया",
+                logRecorded: "लॉग सफलतापूर्वक रिकॉर्ड किया गया",
+                couldNotUnderstand: "क्षमा करें, समझ नहीं आया। कृपया पुनः प्रयास करें",
+                completed: "पूर्ण",
+                missed: "छूट गया",
+                nextSprayStatus: "अगला स्प्रे",
+                upcoming: "आगामी"
+            },
+            te: {
+                selectLanguage: "దయచేసి మీ భాషను ఎంచుకోండి",
+                languageSelected: "భాష ఎంపిక చేయబడింది. ముఖ్య పుటను తెరుస్తున్నాము",
+                selectOption: "ఒక ఎంపికను ఎంచుకోండి",
+                selectCrop: "దయచేసి మీ పంటను ఎంచుకోండి",
+                selectedCrop: "మీరు ఎంచుకున్న పంట",
+                sayArea: "దయచేసి మీ పొలం విస్తీర్ణాన్ని ఎకరాలలో చెప్పండి",
+                enteredArea: "మీరు నమోదు చేసిన విస్తీర్ణం",
+                acres: "ఎకరాలు",
+                selectStage: "పంట పెరుగుదల దశను ఎంచుకోండి",
+                selectedStage: "మీరు ఎంచుకున్న దశ",
+                selectSoil: "భూమి రకాన్ని ఎంచుకోండి లేదా వదిలివేయండి",
+                selectedSoil: "మీరు ఎంచుకున్న భూమి రకం",
+                waterRequired: "మీకు అవసరమైన నీటి పరిమాణం",
+                liters: "లీటర్లు",
+                ofHydrogenWater: "హైడ్రోజన్ సమృద్ధమైన నీరు",
+                sprayFrequency: "ప్రతి",
+                days: "రోజులకు ఒకసారి చిలకరించాలి",
+                totalSprays: "మొత్తం చిలకరింపుల సంఖ్య",
+                nextSpray: "మీ తదుపరి చిలకరింపు తేదీ",
+                scheduleReminder: "మీ తదుపరి చిలకరింపు",
+                recordLog: "మీరు నేటి చిలకరింపును నమోదు చేయాలనుకుంటున్నారా?",
+                listening: "వింటున్నాను",
+                paddy: "వరి పంట",
+                cotton: "పత్తి పంట",
+                tomato: "టమాటో పంట",
+                chili: "మిర్చి పంట",
+                seedling: "మొలక దశ",
+                vegetative: "ఆకుల పెరుగుదల దశ",
+                flowering: "పూత దశ",
+                fruiting: "ఫలదాయక దశ",
+                sandy: "ఇసుక భూమి",
+                loamy: "సారవంతమైన భూమి",
+                clay: "బంకమట్టి భూమి",
+                skip: "వదిలివేయు",
+                dashboard: "ముఖ్య పుట",
+                cropDetails: "పంట వివరాలు",
+                calculator: "లెక్కింపు పలక",
+                schedule: "సమయ పట్టిక",
+                logbook: "నమోదు పుస్తకం",
+                settings: "అమరికలు",
+                back: "వెనక్కి",
+                selectYourCrop: "మీ పంటను ఎంచుకోండి",
+                sayCropName: "పంట పేరు చెప్పండి",
+                fieldSize: "పొలం విస్తీర్ణం (ఎకరాలు)",
+                sayArea: "విస్తీర్ణం చెప్పండి",
+                next: "తదుపరి",
+                growthStage: "పెరుగుదల దశ",
+                soilType: "భూమి రకం (ఐచ్ఛికం)",
+                results: "ఫలితాలు",
+                waterRequiredLabel: "నీటి అవసరం",
+                sprayFrequencyLabel: "చిలకరింపు తరచుదనం",
+                totalSpraysLabel: "మొత్తం చిలకరింపులు",
+                nextSprayLabel: "తదుపరి చిలకరింపు",
+                every: "ప్రతి",
+                saveSchedule: "నిల్వ చేసి సమయ పట్టిక రూపొందించు",
+                spraySchedule: "చిలకరింపు సమయ పట్టిక",
+                noSchedule: "ఇంకా సమయ పట్టిక లేదు",
+                createSchedule: "సమయ పట్టిక రూపొందించు",
+                recordTodaySpraying: "నేటి చిలకరింపును నమోదు చేయండి",
+                noLogs: "ఇంకా నమోదులు లేవు",
+                voiceEnabled: "వాయిస్ ప్రారంభించబడింది",
+                changeLanguage: "భాష మార్చండి",
+                replayInstructions: "సూచనలను మళ్ళీ వినండి",
+                clearAllData: "అన్ని డేటాను తొలగించు",
+                scheduleSaved: "సమయ పట్టిక విజయవంతంగా నిల్వ చేయబడింది",
+                allDataCleared: "అన్ని డేటా తొలగించబడింది",
+                logRecorded: "నమోదు విజయవంతంగా చేయబడింది",
+                couldNotUnderstand: "క్షమించండి, అర్థం కాలేదు. దయచేసి మళ్ళీ ప్రయత్నించండి",
+                completed: "పూర్తయింది",
+                missed: "తప్పిపోయింది",
+                nextSprayStatus: "తదుపరి చిలకరింపు",
+                upcoming: "రాబోయేది"
+            }
+        };
+
+        function initializeApp() {
+            loadSettings();
+            setupSpeechRecognition();
+            setTimeout(() => {
+                speak(translations[currentLanguage].selectLanguage);
+            }, 500);
+        }
+
+        function setupSpeechRecognition() {
+            if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                recognition = new SpeechRecognition();
+                recognition.continuous = false;
+                recognition.interimResults = false;
+                
+                const langCodes = {
+                    'en': 'en-US',
+                    'hi': 'hi-IN',
+                    'te': 'te-IN'
+                };
+                recognition.lang = langCodes[currentLanguage];
+                
+                recognition.onstart = function() {
+                    showVoiceIndicator(true);
+                };
+                
+                recognition.onresult = function(event) {
+                    const transcript = event.results[0][0].transcript.toLowerCase();
+                    handleVoiceResult(transcript);
+                };
+                
+                recognition.onerror = function(event) {
+                    showVoiceIndicator(false);
+                };
+                
+                recognition.onend = function() {
+                    showVoiceIndicator(false);
+                };
+            }
+        }
+
+        function speak(text, callback) {
+            if (!voiceEnabled || !synthesis) return;
+            
+            synthesis.cancel();
+            
+            const utterance = new SpeechSynthesisUtterance(text);
+            
+            const langCodes = {
+                'en': 'en-US',
+                'hi': 'hi-IN',
+                'te': 'te-IN'
+            };
+            utterance.lang = langCodes[currentLanguage];
+            utterance.rate = currentLanguage === 'te' ? 0.85 : 0.95;
+            utterance.pitch = 1.0;
+            utterance.volume = 1;
+            
+            const voices = synthesis.getVoices();
+            const preferredVoice = voices.find(v => 
+                v.lang === langCodes[currentLanguage] || 
+                v.lang.startsWith(langCodes[currentLanguage].split('-')[0])
+            );
+            if (preferredVoice) {
+                utterance.voice = preferredVoice;
+            }
+            
+            if (callback) {
+                utterance.onend = callback;
+            }
+            
+            synthesis.speak(utterance);
+        }
+
+        function showVoiceIndicator(show) {
+            const indicator = document.getElementById('voice-indicator');
+            if (show) {
+                indicator.classList.add('active');
+            } else {
+                indicator.classList.remove('active');
+            }
+        }
+
+        function selectLanguage(lang) {
+            currentLanguage = lang;
+            localStorage.setItem('language', lang);
+            
+            if (recognition) {
+                const langCodes = {
+                    'en': 'en-US',
+                    'hi': 'hi-IN',
+                    'te': 'te-IN'
+                };
+                recognition.lang = langCodes[currentLanguage];
+            }
+            
+            updateUILanguage();
+            
+            speak(translations[currentLanguage].languageSelected, () => {
+                setTimeout(() => {
+                    showScreen('dashboard-screen');
+                    speak(translations[currentLanguage].selectOption);
+                }, 500);
+            });
+        }
+
+        function updateUILanguage() {
+            const t = translations[currentLanguage];
+            
+            document.getElementById('dashboard-title').textContent = t.dashboard;
+            document.getElementById('btn-crop-details').textContent = t.cropDetails;
+            document.getElementById('btn-schedule').textContent = t.schedule;
+            document.getElementById('btn-logbook').textContent = t.logbook;
+            document.getElementById('btn-settings').textContent = t.settings;
+            
+            const backButtons = document.querySelectorAll('.back-btn');
+            backButtons.forEach(btn => {
+                const currentText = btn.textContent;
+                if (currentText.includes('Back') || currentText.includes('वापस') || currentText.includes('వెనక్కి')) {
+                    btn.textContent = `← ${t.back}`;
+                } else if (currentText.includes('Dashboard')) {
+                    btn.textContent = `← ${t.dashboard}`;
+                }
+            });
+            
+            if (document.getElementById('crop-screen-title')) {
+                document.getElementById('crop-screen-title').textContent = t.cropDetails;
+            }
+            if (document.getElementById('step-crop-title')) {
+                document.getElementById('step-crop-title').textContent = t.selectYourCrop;
+            }
+            if (document.getElementById('crop-paddy')) {
+                document.getElementById('crop-paddy').textContent = t.paddy;
+            }
+            if (document.getElementById('crop-cotton')) {
+                document.getElementById('crop-cotton').textContent = t.cotton;
+            }
+            if (document.getElementById('crop-tomato')) {
+                document.getElementById('crop-tomato').textContent = t.tomato;
+            }
+            if (document.getElementById('crop-chili')) {
+                document.getElementById('crop-chili').textContent = t.chili;
+            }
+            if (document.getElementById('say-crop-name')) {
+                document.getElementById('say-crop-name').textContent = t.sayCropName;
+            }
+            
+            if (document.getElementById('step-area-title')) {
+                document.getElementById('step-area-title').textContent = t.fieldSize;
+            }
+            if (document.getElementById('say-area-text')) {
+                document.getElementById('say-area-text').textContent = t.sayArea;
+            }
+            if (document.getElementById('next-btn')) {
+                document.getElementById('next-btn').textContent = t.next;
+            }
+            
+            if (document.getElementById('step-stage-title')) {
+                document.getElementById('step-stage-title').textContent = t.growthStage;
+            }
+            if (document.getElementById('stage-seedling')) {
+                document.getElementById('stage-seedling').textContent = t.seedling;
+            }
+            if (document.getElementById('stage-vegetative')) {
+                document.getElementById('stage-vegetative').textContent = t.vegetative;
+            }
+            if (document.getElementById('stage-flowering')) {
+                document.getElementById('stage-flowering').textContent = t.flowering;
+            }
+            if (document.getElementById('stage-fruiting')) {
+                document.getElementById('stage-fruiting').textContent = t.fruiting;
+            }
+            
+            if (document.getElementById('step-soil-title')) {
+                document.getElementById('step-soil-title').textContent = t.soilType;
+            }
+            if (document.getElementById('soil-sandy')) {
+                document.getElementById('soil-sandy').textContent = t.sandy;
+            }
+            if (document.getElementById('soil-loamy')) {
+                document.getElementById('soil-loamy').textContent = t.loamy;
+            }
+            if (document.getElementById('soil-clay')) {
+                document.getElementById('soil-clay').textContent = t.clay;
+            }
+            if (document.getElementById('skip-btn')) {
+                document.getElementById('skip-btn').textContent = t.skip;
+            }
+            
+            if (document.getElementById('result-title')) {
+                document.getElementById('result-title').textContent = t.results;
+            }
+            if (document.getElementById('label-water-required')) {
+                document.getElementById('label-water-required').textContent = t.waterRequiredLabel;
+            }
+            if (document.getElementById('label-spray-frequency')) {
+                document.getElementById('label-spray-frequency').textContent = t.sprayFrequencyLabel;
+            }
+            if (document.getElementById('label-total-sprays')) {
+                document.getElementById('label-total-sprays').textContent = t.totalSpraysLabel;
+            }
+            if (document.getElementById('label-next-spray')) {
+                document.getElementById('label-next-spray').textContent = t.nextSprayLabel;
+            }
+            if (document.getElementById('save-schedule-btn')) {
+                document.getElementById('save-schedule-btn').textContent = t.saveSchedule;
+            }
+            
+            if (document.getElementById('schedule-title')) {
+                document.getElementById('schedule-title').textContent = t.spraySchedule;
+            }
+            if (document.getElementById('no-schedule-text')) {
+                document.getElementById('no-schedule-text').textContent = t.noSchedule;
+            }
+            if (document.getElementById('create-schedule-btn')) {
+                document.getElementById('create-schedule-btn').textContent = t.createSchedule;
+            }
+            
+            if (document.getElementById('logbook-title')) {
+                document.getElementById('logbook-title').textContent = t.logbook;
+            }
+            if (document.getElementById('record-text')) {
+                document.getElementById('record-text').textContent = t.recordTodaySpraying;
+            }
+            if (document.getElementById('no-logs-text')) {
+                document.getElementById('no-logs-text').textContent = t.noLogs;
+            }
+            
+            if (document.getElementById('settings-title')) {
+                document.getElementById('settings-title').textContent = t.settings;
+            }
+            if (document.getElementById('voice-enabled-text')) {
+                document.getElementById('voice-enabled-text').textContent = t.voiceEnabled;
+            }
+            if (document.getElementById('change-language-text')) {
+                document.getElementById('change-language-text').textContent = t.changeLanguage;
+            }
+            if (document.getElementById('replay-instructions-text')) {
+                document.getElementById('replay-instructions-text').textContent = t.replayInstructions;
+            }
+            if (document.getElementById('clear-data-text')) {
+                document.getElementById('clear-data-text').textContent = t.clearAllData;
+            }
+        }
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            
+            const screen = document.getElementById(screenId);
+            screen.classList.add('active');
+            
+            if (screenId === 'crop-input-screen') {
+                showStep(1);
+                speak(translations[currentLanguage].selectCrop);
+            }
+            
+            if (screenId === 'schedule-screen') {
+                loadSchedule();
+            }
+            
+            if (screenId === 'logbook-screen') {
+                loadLogs();
+            }
+            
+            window.scrollTo(0, 0);
+        }
+
+        function goBack() {
+            showScreen('dashboard-screen');
+        }
+
+        function showStep(stepNumber) {
+            document.querySelectorAll('.step').forEach(step => {
+                step.classList.remove('active');
+            });
+            
+            const steps = ['step-crop', 'step-area', 'step-stage', 'step-soil'];
+            const currentStep = document.getElementById(steps[stepNumber - 1]);
+            if (currentStep) {
+                currentStep.classList.add('active');
+            }
+        }
+
+        function nextStep(step) {
+            showStep(step);
+            
+            if (step === 3) {
+                speak(translations[currentLanguage].selectStage);
+            } else if (step === 4) {
+                speak(translations[currentLanguage].selectSoil);
+            }
+        }
+
+        function selectCrop(crop) {
+            cropData.crop = crop;
+            const cropName = translations[currentLanguage][crop];
+            const message = `${translations[currentLanguage].selectedCrop} ${cropName}`;
+            speak(message, () => {
+                setTimeout(() => {
+                    showStep(2);
+                    speak(translations[currentLanguage].sayArea);
+                }, 500);
+            });
+        }
+
+        function changeArea(delta) {
+            const input = document.getElementById('area-input');
+            let value = parseFloat(input.value);
+            value = Math.max(0.5, value + delta);
+            input.value = value;
+            cropData.area = value;
+            
+            const wordsValue = numberToWords(value);
+            speak(`${wordsValue} ${translations[currentLanguage].acres}`);
+        }
+
+        function selectStage(stage) {
+            cropData.stage = stage;
+            const stageName = translations[currentLanguage][stage];
+            const message = `${translations[currentLanguage].selectedStage} ${stageName}`;
+            speak(message, () => {
+                setTimeout(() => {
+                    showStep(4);
+                    speak(translations[currentLanguage].selectSoil);
+                }, 500);
+            });
+        }
+
+        function selectSoil(soil) {
+            cropData.soil = soil;
+            
+            if (soil !== 'skip') {
+                const soilName = translations[currentLanguage][soil];
+                const message = `${translations[currentLanguage].selectedSoil} ${soilName}`;
+                speak(message);
+            }
+            
+            setTimeout(() => {
+                calculateAndShowResults();
+            }, 1000);
+        }
+
+        function convertNumberToLocalFormat(num) {
+            if (currentLanguage === 'te') {
+                const teluguDigits = ['౦', '౧', '౨', '౩', '౪', '౫', '౬', '౭', '౮', '౯'];
+                return String(num).split('').map(d => teluguDigits[parseInt(d)] || d).join('');
+            } else if (currentLanguage === 'hi') {
+                const hindiDigits = ['०', '१', '२', '३', '४', '५', '६', '७', '८', '९'];
+                return String(num).split('').map(d => hindiDigits[parseInt(d)] || d).join('');
+            }
+            return String(num);
+        }
+
+        function numberToWords(num) {
+            if (currentLanguage === 'te') {
+                const teluguNumbers = {
+                    0: 'సున్నా', 0.5: 'అర', 1: 'ఒకటి', 2: 'రెండు', 3: 'మూడు', 4: 'నాలుగు', 5: 'ఐదు',
+                    6: 'ఆరు', 7: 'ఏడు', 8: 'ఎనిమిది', 9: 'తొమ్మిది', 10: 'పది',
+                    11: 'పదకొండు', 12: 'పన్నెండు', 13: 'పదమూడు', 14: 'పద్నాలుగు', 15: 'పదిహేను',
+                    16: 'పదహారు', 17: 'పదిహేడు', 18: 'పద్దెనిమిది', 19: 'పందొమ్మిది', 20: 'ఇరవై',
+                    30: 'ముప్పై', 40: 'నలభై', 50: 'యాభై', 60: 'అరవై', 70: 'డెబ్బై', 80: 'ఎనభై', 90: 'తొంబై',
+                    100: 'నూరు', 200: 'రెండువందలు', 300: 'మూడువందలు', 400: 'నాలుగువందలు', 500: 'ఐదువందలు'
+                };
+                
+                if (teluguNumbers[num]) return teluguNumbers[num];
+                
+                if (num < 100) {
+                    const tens = Math.floor(num / 10) * 10;
+                    const ones = num % 10;
+                    return teluguNumbers[tens] + ' ' + teluguNumbers[ones];
+                }
+                
+                if (num < 1000) {
+                    const hundreds = Math.floor(num / 100) * 100;
+                    const remainder = num % 100;
+                    if (remainder === 0) return teluguNumbers[hundreds];
+                    return teluguNumbers[hundreds] + ' ' + numberToWords(remainder);
+                }
+                
+                return String(num);
+                
+            } else if (currentLanguage === 'hi') {
+                const hindiNumbers = {
+                    0: 'शून्य', 0.5: 'आधा', 1: 'एक', 2: 'दो', 3: 'तीन', 4: 'चार', 5: 'पाँच',
+                    6: 'छह', 7: 'सात', 8: 'आठ', 9: 'नौ', 10: 'दस',
+                    11: 'ग्यारह', 12: 'बारह', 13: 'तेरह', 14: 'चौदह', 15: 'पंद्रह',
+                    16: 'सोलह', 17: 'सत्रह', 18: 'अठारह', 19: 'उन्नीस', 20: 'बीस',
+                    30: 'तीस', 40: 'चालीस', 50: 'पचास', 60: 'साठ', 70: 'सत्तर', 80: 'अस्सी', 90: 'नब्बे',
+                    100: 'सौ', 200: 'दो सौ', 300: 'तीन सौ', 400: 'चार सौ', 500: 'पाँच सौ'
+                };
+                
+                if (hindiNumbers[num]) return hindiNumbers[num];
+                
+                if (num < 100) {
+                    const tens = Math.floor(num / 10) * 10;
+                    const ones = num % 10;
+                    return hindiNumbers[tens] + ' ' + hindiNumbers[ones];
+                }
+                
+                if (num < 1000) {
+                    const hundreds = Math.floor(num / 100) * 100;
+                    const remainder = num % 100;
+                    if (remainder === 0) return hindiNumbers[hundreds];
+                    return hindiNumbers[hundreds] + ' ' + numberToWords(remainder);
+                }
+                
+                return String(num);
+            }
+            
+            return String(num);
+        }
+
+        function formatDateForLanguage(date) {
+            const options = { 
+                weekday: 'long', 
+                month: 'short', 
+                day: 'numeric' 
+            };
+            
+            if (currentLanguage === 'te') {
+                return date.toLocaleDateString('te-IN', options);
+            } else if (currentLanguage === 'hi') {
+                return date.toLocaleDateString('hi-IN', options);
+            } else {
+                return date.toLocaleDateString('en-US', options);
+            }
+        }
+
+        function calculateAndShowResults() {
+            const baseWater = 50;
+            const stageMultipliers = {
+                seedling: 1.0,
+                vegetative: 1.2,
+                flowering: 1.5,
+                fruiting: 1.3
+            };
+            
+            const multiplier = stageMultipliers[cropData.stage] || 1.0;
+            const totalWater = Math.round(cropData.area * baseWater * multiplier);
+            const frequency = 7;
+            const totalSprays = 5;
+            
+            const nextDate = new Date();
+            nextDate.setDate(nextDate.getDate() + frequency);
+            const dateString = formatDateForLanguage(nextDate);
+            
+            document.getElementById('water-required').textContent = `${totalWater} L`;
+            document.getElementById('spray-frequency').textContent = `${translations[currentLanguage].every} ${frequency} ${translations[currentLanguage].days}`;
+            document.getElementById('total-sprays').textContent = totalSprays;
+            document.getElementById('next-spray-date').textContent = dateString;
+            
+            const resultData = {
+                crop: cropData.crop,
+                area: cropData.area,
+                stage: cropData.stage,
+                soil: cropData.soil,
+                water: totalWater,
+                frequency: frequency,
+                totalSprays: totalSprays,
+                nextSpray: nextDate.toISOString()
+            };
+            localStorage.setItem('currentResult', JSON.stringify(resultData));
+            
+            showScreen('result-screen');
+            
+            setTimeout(() => {
+                const waterWords = numberToWords(totalWater);
+                const freqWords = numberToWords(frequency);
+                const spraysWords = numberToWords(totalSprays);
+                
+                const message = currentLanguage === 'te' 
+                    ? `మీకు ${waterWords} లీటర్లు హైడ్రోజన్ సమృద్ధమైన నీరు అవసరం. ప్రతి ${freqWords} రోజులకు ఒకసారి చిలకరించాలి. మొత్తం ${spraysWords} చిలకరింపులు అవసరం. తదుపరి చిలకరింపు తేదీ ${dateString}`
+                    : currentLanguage === 'hi'
+                    ? `${translations[currentLanguage].waterRequired} ${waterWords} ${translations[currentLanguage].liters} ${translations[currentLanguage].ofHydrogenWater}. ${translations[currentLanguage].sprayFrequency} ${freqWords} ${translations[currentLanguage].days}. ${translations[currentLanguage].totalSprays} ${spraysWords}. ${translations[currentLanguage].nextSpray} ${dateString}`
+                    : `${translations[currentLanguage].waterRequired} ${totalWater} ${translations[currentLanguage].liters} ${translations[currentLanguage].ofHydrogenWater}. ${translations[currentLanguage].sprayFrequency} ${frequency} ${translations[currentLanguage].days}. ${translations[currentLanguage].totalSprays} ${totalSprays}. ${translations[currentLanguage].nextSpray} ${dateString}`;
+                speak(message);
+            }, 500);
+        }
+
+        function saveAndSchedule() {
+            const resultData = JSON.parse(localStorage.getItem('currentResult'));
+            if (!resultData) return;
+            
+            const schedule = [];
+            const startDate = new Date();
+            
+            for (let i = 0; i < resultData.totalSprays; i++) {
+                const sprayDate = new Date(startDate);
+                sprayDate.setDate(startDate.getDate() + (i * resultData.frequency));
+                
+                schedule.push({
+                    date: sprayDate.toISOString(),
+                    status: i === 0 ? 'pending' : 'upcoming',
+                    water: resultData.water
+                });
+            }
+            
+            localStorage.setItem('schedule', JSON.stringify(schedule));
+            
+            const successMessage = currentLanguage === 'te' 
+                ? 'సమయ పట్టిక విజయవంతంగా నిల్వ చేయబడింది'
+                : translations[currentLanguage].scheduleSaved || 'Schedule saved successfully';
+            
+            speak(successMessage, () => {
+                setTimeout(() => {
+                    showScreen('schedule-screen');
+                }, 500);
+            });
+        }
+
+        function loadSchedule() {
+            const scheduleData = localStorage.getItem('schedule');
+            const scheduleList = document.getElementById('schedule-list');
+            const noSchedule = document.getElementById('no-schedule');
+            
+            if (!scheduleData) {
+                scheduleList.style.display = 'none';
+                noSchedule.style.display = 'block';
+                return;
+            }
+            
+            const schedule = JSON.parse(scheduleData);
+            scheduleList.style.display = 'block';
+            noSchedule.style.display = 'none';
+            scheduleList.innerHTML = '';
+            
+            const today = new Date();
+            
+            schedule.forEach((item, index) => {
+                const itemDate = new Date(item.date);
+                const dateString = formatDateForLanguage(itemDate);
+                
+                let status = item.status;
+                if (itemDate < today && status !== 'completed') {
+                    status = 'missed';
+                }
+                
+            const statusText = status === 'completed' ? `✓ ${translations[currentLanguage].completed}` : 
+                              status === 'missed' ? `✗ ${translations[currentLanguage].missed}` : 
+                              status === 'pending' ? `⏰ ${translations[currentLanguage].nextSprayStatus}` : 
+                              `📅 ${translations[currentLanguage].upcoming}`;
+                
+                const itemEl = document.createElement('div');
+                itemEl.className = `schedule-item ${status}`;
+                itemEl.innerHTML = `
+                    <div class="schedule-date">${dateString}</div>
+                    <div class="schedule-status">${statusText} - ${item.water}L</div>
+                `;
+                
+                scheduleList.appendChild(itemEl);
+            });
+            
+            const nextSpray = schedule.find(s => s.status === 'pending' || s.status === 'upcoming');
+            if (nextSpray) {
+                const nextDate = new Date(nextSpray.date);
+                const daysUntil = Math.ceil((nextDate - today) / (1000 * 60 * 60 * 24));
+                const daysWords = numberToWords(daysUntil);
+                const reminderMessage = currentLanguage === 'te'
+                    ? `మీ తదుపరి చిలకరింపు ${daysWords} రోజుల తరువాత`
+                    : currentLanguage === 'hi'
+                    ? `${translations[currentLanguage].scheduleReminder} ${daysWords} ${translations[currentLanguage].days}`
+                    : `${translations[currentLanguage].scheduleReminder} ${daysUntil} ${translations[currentLanguage].days}`;
+                speak(reminderMessage);
+            }
+        }
+
+        function startVoiceInput(type) {
+            if (!recognition) {
+                alert('Voice input not supported in this browser');
+                return;
+            }
+            
+            currentVoiceInput = type;
+            recognition.start();
+        }
+
+        function handleVoiceResult(transcript) {
+            if (currentVoiceInput === 'crop') {
+                const cropMap = {
+                    'paddy': 'paddy', 'धान': 'paddy', 'వరి': 'paddy', 'వరిపంట': 'paddy',
+                    'cotton': 'cotton', 'कपास': 'cotton', 'పత్తి': 'cotton', 'పత్తిపంట': 'cotton',
+                    'tomato': 'tomato', 'टमाटर': 'tomato', 'టమాటా': 'tomato', 'టమాటోపంట': 'tomato',
+                    'chili': 'chili', 'मिर्च': 'chili', 'మిర్చి': 'chili', 'మిర్చిపంట': 'chili'
+                };
+                
+                for (const [key, value] of Object.entries(cropMap)) {
+                    if (transcript.includes(key)) {
+                        selectCrop(value);
+                        return;
+                    }
+                }
+                
+                const errorMessage = currentLanguage === 'te' 
+                    ? 'క్షమించండి, అర్థం కాలేదు. దయచేసి మళ్ళీ ప్రయత్నించండి'
+                    : translations[currentLanguage].couldNotUnderstand || 'Sorry, could not understand. Please try again.';
+                speak(errorMessage);
+                
+            } else if (currentVoiceInput === 'area') {
+                const numbers = transcript.match(/\d+\.?\d*/g);
+                if (numbers && numbers.length > 0) {
+                    const area = parseFloat(numbers[0]);
+                    document.getElementById('area-input').value = area;
+                    cropData.area = area;
+                    const areaWords = numberToWords(area);
+                    const areaMessage = currentLanguage === 'te'
+                        ? `మీరు నమోదు చేసిన విస్తీర్ణం ${areaWords} ఎకరాలు`
+                        : currentLanguage === 'hi'
+                        ? `${translations[currentLanguage].enteredArea} ${areaWords} ${translations[currentLanguage].acres}`
+                        : `${translations[currentLanguage].enteredArea} ${area} ${translations[currentLanguage].acres}`;
+                    speak(areaMessage);
+                } else {
+                    const errorMessage = currentLanguage === 'te'
+                        ? 'క్షమించండి, సంఖ్య అర్థం కాలేదు. దయచేసి మళ్ళీ ప్రయత్నించండి'
+                        : 'Sorry, could not understand the number. Please try again.';
+                    speak(errorMessage);
+                }
+            } else if (currentVoiceInput === 'log') {
+                const logEntry = {
+                    date: new Date().toISOString(),
+                    text: transcript
+                };
+                
+                const logs = JSON.parse(localStorage.getItem('logs') || '[]');
+                logs.unshift(logEntry);
+                localStorage.setItem('logs', JSON.stringify(logs));
+                
+                const successMessage = currentLanguage === 'te'
+                    ? 'నమోదు విజయవంతంగా చేయబడింది'
+                    : translations[currentLanguage].logRecorded || 'Log recorded successfully';
+                speak(successMessage);
+                loadLogs();
+            }
+        }
+
+        function recordLog() {
+            speak(translations[currentLanguage].recordLog, () => {
+                setTimeout(() => {
+                    currentVoiceInput = 'log';
+                    if (recognition) {
+                        recognition.start();
+                    }
+                }, 1000);
+            });
+        }
+
+        function loadLogs() {
+            const logsData = localStorage.getItem('logs');
+            const logList = document.getElementById('log-list');
+            const noLogs = document.getElementById('no-logs');
+            
+            if (!logsData) {
+                logList.style.display = 'none';
+                noLogs.style.display = 'block';
+                return;
+            }
+            
+            const logs = JSON.parse(logsData);
+            
+            if (logs.length === 0) {
+                logList.style.display = 'none';
+                noLogs.style.display = 'block';
+                return;
+            }
+            
+            logList.style.display = 'block';
+            noLogs.style.display = 'none';
+            logList.innerHTML = '';
+            
+            logs.forEach(log => {
+                const logDate = new Date(log.date);
+                const dateString = currentLanguage === 'te' 
+                    ? logDate.toLocaleDateString('te-IN', { 
+                        weekday: 'long', 
+                        month: 'short', 
+                        day: 'numeric',
+                        year: 'numeric'
+                      })
+                    : currentLanguage === 'hi'
+                    ? logDate.toLocaleDateString('hi-IN', { 
+                        weekday: 'long', 
+                        month: 'short', 
+                        day: 'numeric',
+                        year: 'numeric'
+                      })
+                    : logDate.toLocaleDateString('en-US', { 
+                        weekday: 'long', 
+                        month: 'short', 
+                        day: 'numeric',
+                        year: 'numeric'
+                      });
+                
+                const logEl = document.createElement('div');
+                logEl.className = 'log-item';
+                logEl.innerHTML = `
+                    <div class="log-date">${dateString}</div>
+                    <div class="log-text">${log.text}</div>
+                `;
+                
+                logList.appendChild(logEl);
+            });
+        }
+
+        function toggleVoice() {
+            voiceEnabled = !voiceEnabled;
+            const icon = document.getElementById('voice-icon');
+            icon.textContent = voiceEnabled ? '🔊' : '🔇';
+            localStorage.setItem('voiceEnabled', voiceEnabled);
+        }
+
+        function toggleVoiceSetting() {
+            const checkbox = document.getElementById('voice-setting');
+            voiceEnabled = checkbox.checked;
+            const icon = document.getElementById('voice-icon');
+            icon.textContent = voiceEnabled ? '🔊' : '🔇';
+            localStorage.setItem('voiceEnabled', voiceEnabled);
+        }
+
+        function replayInstructions() {
+            const currentScreen = document.querySelector('.screen.active');
+            const screenId = currentScreen.id;
+            
+            if (screenId === 'dashboard-screen') {
+                speak(translations[currentLanguage].selectOption);
+            } else if (screenId === 'crop-input-screen') {
+                const activeStep = document.querySelector('.step.active');
+                if (activeStep.id === 'step-crop') {
+                    speak(translations[currentLanguage].selectCrop);
+                } else if (activeStep.id === 'step-area') {
+                    const area = document.getElementById('area-input').value;
+                    const areaWords = numberToWords(parseFloat(area));
+                    const areaMessage = currentLanguage === 'te'
+                        ? `పొలం విస్తీర్ణం ${areaWords} ఎకరాలు. ${translations[currentLanguage].sayArea}`
+                        : currentLanguage === 'hi'
+                        ? `खेत का आकार ${areaWords} एकड़. ${translations[currentLanguage].sayArea}`
+                        : `Field size ${area} acres. ${translations[currentLanguage].sayArea}`;
+                    speak(areaMessage);
+                } else if (activeStep.id === 'step-stage') {
+                    speak(translations[currentLanguage].selectStage);
+                } else if (activeStep.id === 'step-soil') {
+                    speak(translations[currentLanguage].selectSoil);
+                }
+            }
+        }
+
+        function clearAllData() {
+            const confirmMessage = currentLanguage === 'te'
+                ? 'మీరు ఖచ్చితంగా అన్ని డేటాను తొలగించాలనుకుంటున్నారా?'
+                : 'Are you sure you want to clear all data?';
+            
+            if (confirm(confirmMessage)) {
+                localStorage.removeItem('schedule');
+                localStorage.removeItem('logs');
+                localStorage.removeItem('currentResult');
+                
+                const clearedMessage = currentLanguage === 'te'
+                    ? 'అన్ని డేటా తొలగించబడింది'
+                    : translations[currentLanguage].allDataCleared || 'All data cleared';
+                
+                speak(clearedMessage, () => {
+                    showScreen('dashboard-screen');
+                });
+            }
+        }
+
+        function loadSettings() {
+            const savedLanguage = localStorage.getItem('language');
+            if (savedLanguage) {
+                currentLanguage = savedLanguage;
+                updateUILanguage();
+            }
+            
+            const savedVoice = localStorage.getItem('voiceEnabled');
+            if (savedVoice !== null) {
+                voiceEnabled = savedVoice === 'true';
+                const checkbox = document.getElementById('voice-setting');
+                if (checkbox) {
+                    checkbox.checked = voiceEnabled;
+                }
+                const icon = document.getElementById('voice-icon');
+                if (icon) {
+                    icon.textContent = voiceEnabled ? '🔊' : '🔇';
+                }
+            }
+        }
+
+        if (synthesis) {
+            synthesis.onvoiceschanged = function() {
+                // Voices loaded successfully
+            };
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initializeApp);
+        } else {
+            initializeApp();
+        }
+    </script>
+</body>
+</html>
